@@ -70,6 +70,11 @@ h2 small{font-family:system-ui,-apple-system,sans-serif;font-size:12.5px;font-we
 .pips i.on{background:var(--blue);border-color:var(--blue)}
 .ok{width:24px;height:24px;border-radius:50%;background:var(--blue);color:var(--onc);display:grid;place-items:center}
 .ok svg{width:13px;height:13px}
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.gv{display:flex;gap:1px;color:var(--red)}
+.gv svg{width:15px;height:15px}
+.gv .off{color:var(--line)}
+.bl{display:table;margin-top:4px;font-size:13px;font-weight:600;line-height:1.3;color:var(--onc);background:var(--red);border-radius:6px;padding:1px 7px}
 .xb{padding:2px 12px 12px;display:flex;flex-direction:column;gap:10px}
 .xb[hidden]{display:none}
 .big{background:var(--tile);border-radius:12px;height:min(28vh,210px);display:grid;place-items:center}
@@ -464,6 +469,10 @@ requestAnimationFrame(loop);
 const V=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 /* w: muscles (|-separated), b: boxing carry-over, g: goal tag */
 const W=(w,b,g)=>({w:w.split('|'),b,g});
+/* boxing value 1–3: shown as gloves on each row */
+const BX3=new Set(['Straight punches','One-arm punch line','Springy footwork','Light on the toes','Hook rotation','Light feet']);
+const BX1=new Set(['Hook and uppercut frame','Punch lockout','Knee health','Stable stance','Push into the cross','Undo the hunch','Rear-leg drive','Pivots, hooks','Shoulders last all rounds','Healthy shoulders','Groin health, pivots']);
+const bxv=y=>!y||!y.b?0:y.g==='Explosive'||y.g==='Engine'||BX3.has(y.b)?3:BX1.has(y.b)?1:2;
 const GUARD=W('Rear delts|Upper back','Guard stays up','Posture');
 const THROW=W('Obliques|Hips|Shoulders','Hook power','Explosive');
 const ENGINE=W('Legs|Heart','Round fitness','Engine');
@@ -662,10 +671,11 @@ function card(it){
   const fig=`<svg class="fig" viewBox="0 0 120 100" data-anim="${m.a}" data-hold="${m.hold||''}" aria-hidden="true"></svg>`;
   const vs=op.length>1?`<div class="vars" role="group" aria-label="Variation">${op.map((x,i)=>`<button class="vr" data-act="var" data-i="${i}" aria-pressed="${i===vi}">${x.s}${x.trial?'<em>trial</em>':x.tag?`<em>${x.tag}</em>`:''}</button>`).join('')}</div>`:'';
   const y=m.why,wy=y?`<div class="tags">${y.w.map(x=>`<span>${x}</span>`).join('')}${y.b?`<span class="bx">${I.glove}${y.b}</span>`:''}${y.g?`<span class="gl">${y.g}</span>`:''}</div>`:'';
+  const bv=bxv(y),gl=bv?`<span class="gv" role="img" aria-label="Boxing value ${bv} of 3">${[1,2,3].map(i=>I.glove.replace('class="i"',i>bv?'class="off"':'')).join('')}</span>`:'';
   const cq=m.note?`<button class="lnk" data-act="cue" aria-expanded="${cues.has(k)}">${I.info}Cues</button>`:'';
   return`<article class="ex${dn?' done':''}" data-id="${it.id}">
     <button class="rw" data-act="tog" aria-expanded="${o}"><span class="th">${fig}</span>
-      <span><span class="nm">${m.n}${m.trial?'<em>trial</em>':''}</span><span class="rx cd">${m.rx}${m.start?`<span>${m.start}</span>`:''}</span></span>${mark}</button>
+      <span><span class="nm">${m.n}${m.trial?'<em>trial</em>':''}</span><span class="rx cd">${m.rx}${m.start?`<span>${m.start}</span>`:''}</span>${bv===3?`<span class="bl">${y.b}</span>`:''}</span><span class="rt">${gl}${mark}</span></button>
     <div class="xb"${o?'':' hidden'}>
       <div class="big">${fig}</div>${vs}${wy}
       <div class="sets">${act}</div>
