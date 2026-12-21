@@ -1,5 +1,5 @@
 // Bump this version whenever you change any file, so phones pick up the update.
-const CACHE = 'gym-plan-v10';
+const CACHE = 'gym-plan-v11';
 const FILES = [
   './',
   './index.html',

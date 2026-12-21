@@ -115,6 +115,7 @@ svg.i{width:14px;height:14px;flex:none}
 .fig .rp{fill:none;stroke:var(--red);stroke-width:1.5}
 
 main{padding-bottom:130px}
+#day{overflow-anchor:none}
 .foot{font-size:12px;color:var(--muted);text-align:center;margin:20px 0 0}
 
 /* round clock */
@@ -148,7 +149,10 @@ main{padding-bottom:130px}
 #vnav span{font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 10px;opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s;pointer-events:none}
 #vnav span small{display:none}
 #vnav.show .on span{opacity:1;transform:none}
-@media (max-width:939px){main.wrap{padding-right:30px}}
+@media (max-width:939px){main.wrap{padding-right:30px}
+  /* Out of flow, or the hidden labels widen the buttons over the cards and steal their taps. */
+  #vnav button{position:relative;width:28px;height:36px;padding:0;justify-content:center}
+  #vnav span{position:absolute;right:100%}}
 @media (min-width:940px){
   #vnav{right:auto;left:calc(50% - 280px - 176px);width:160px;align-items:stretch;gap:2px}
   #vnav button{flex-direction:row-reverse;justify-content:flex-end;border-radius:10px;padding:7px 10px}
@@ -766,7 +770,9 @@ $('#bSkip').onclick=advance;$('#bStop').onclick=stop;
 $day.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const id=b.closest('.ex').dataset.id,it=find(id),{m}=cur(it),k=day+':'+id,act=b.dataset.act;
-  if(act==='tog'){const prev=open;open=open===id?null:id;if(prev&&prev!==id)update(prev);update(id)}
+  if(act==='tog'){const prev=open,top=b.getBoundingClientRect().top;open=open===id?null:id;if(prev&&prev!==id)update(prev);update(id);
+    // Closing a row above pulls the page up; keep the tapped row under the finger.
+    const now=$day.querySelector(`[data-id="${id}"] .rw`).getBoundingClientRect().top;scrollBy({top:now-Math.max(top,headBottom()+8),behavior:'instant'})}
   else if(act==='cue'){cues.has(k)?cues.delete(k):cues.add(k);update(id)}
   else if(act==='set'){
     const v=Array.isArray(S.done[k])?S.done[k]:(S.done[k]=[]),i=+b.dataset.i;v[i]=!v[i];save();
